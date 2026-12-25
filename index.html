@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src is not listed, so the browser itself blocks any request this page could try to make. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Express Entry CRS Calculator (rules of November 3, 2026)</title>
+<meta name="description" content="Free open-source calculator of the Express Entry CRS score under the IRCC rules in force since November 3, 2026. Runs in the browser, sends nothing.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://canaone.ca/demo/crs/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#form" data-t="skip">Skip to the calculator</a>
+<header class="top"><div class="wrap top-in">
+  <span class="brand"><img src="icon.svg" width="28" height="28" alt=""><span data-t="brand">CRS calculator</span></span>
+  <nav class="langs" id="langs" aria-label="Language"><a href="?lang=en" data-lang="en" lang="en" hreflang="en">English</a><a href="?lang=ru" data-lang="ru" lang="ru" hreflang="ru">Русский</a></nav>
+</div></header>
+
+<main class="wrap">
+  <h1 data-t="h1">Express Entry CRS score calculator</h1>
+  <p class="lead" data-t="intro">Answer the questions to see your Comprehensive Ranking System (CRS) score, how it is built up, and which changes would raise it. Rules: IRCC criteria in force since November 3, 2026.</p>
+  <ul class="notes">
+    <li data-t="unofficial">Unofficial tool, not immigration advice. IRCC decides: your official score is the one the Express Entry system gives your profile.</li>
+    <li data-t="privacy">Your answers stay in this browser. The page makes no network requests and uses no cookies or trackers.</li>
+  </ul>
+  <noscript><p class="warn">The calculator needs JavaScript.</p></noscript>
+
+  <div class="cols">
+    <div>
+      <div class="example"><p data-t="example">The form opens with an example. Replace the answers with your own.</p><button type="button" id="reset" data-t="reset">Reset to the example</button></div>
+      <form id="form" tabindex="-1" autocomplete="off"></form>
+    </div>
+    <aside id="result" class="card result" aria-labelledby="result-h" tabindex="-1">
+      <h2 id="result-h" data-t="result">Your CRS score</h2>
+      <p class="total"><span id="total">0</span> <small data-t="points">CRS points</small></p>
+      <p class="sr" role="status" id="live"></p>
+      <div id="breakdown"></div>
+      <div class="share">
+        <button type="button" id="share" class="primary" data-t="share">Copy link with my answers</button>
+        <p class="hint" data-t="shareHint">The link holds your answers after the # sign. Anyone you send it to can read them.</p>
+        <p role="status" id="share-msg"></p>
+        <input id="share-url" type="text" readonly hidden>
+      </div>
+    </aside>
+  </div>
+
+  <section aria-labelledby="wi-h">
+    <h2 id="wi-h" data-t="wiH">What would raise my score</h2>
+    <p data-t="wiP">Each line is one change, and the whole score is recalculated for it. Gains do not simply add up: apply a change to see what the next one gives.</p>
+    <div id="undo" class="undo" role="status"></div>
+    <ol id="whatif" class="whatif"></ol>
+    <button type="button" id="wi-more" aria-controls="whatif" aria-expanded="false" hidden></button>
+    <p id="birthday"></p>
+  </section>
+
+  <section aria-labelledby="cmp-h">
+    <h2 id="cmp-h"></h2>
+    <p data-t="cmpP">Latest cut-off for each type of round. Most rounds invite only candidates of one program or category, so a score above the cut-off is not enough by itself.</p>
+    <table class="cmp" id="cmp" aria-labelledby="cmp-h"></table>
+    <p id="pool"></p>
+    <p class="hint"><span data-t="cmpRules">Rounds before November 3, 2026 used scores calculated under the earlier rules.</span> <span id="snap"></span> <a data-link="rounds" data-t="cLink" href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html">Latest rounds on the IRCC site</a>.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h" data-t="howH">How the score is calculated</h2>
+    <p data-t="howP">The score is the sum of four blocks. If your partner is not coming with you, or is a Canadian citizen or permanent resident, you are scored as single.</p>
+    <table class="max" id="max" aria-labelledby="how-h"></table>
+    <h3 data-t="howLmiH">Labour Market Integration</h3>
+    <p data-t="howLmi">Since November 3, 2026 one factor replaces the separate points for Canadian experience. You get points either for Canadian work experience (up to 80, or 70 with a spouse, plus up to 70 for 12 months in high-wage occupations) or for a job offer in a high-wage occupation (100, 70 or 50). The higher one counts, never both.</p>
+    <h3 data-t="howSkillH">Skill transferability</h3>
+    <p data-t="howSkill">Three groups, each limited to 50 points, 100 in total: education with language (from CLB 7) or Canadian experience; foreign experience with language (from CLB 7) or Canadian experience; a trade certificate with language (from CLB 5).</p>
+    <h3 data-t="howAddH">Additional points</h3>
+    <p data-t="howAdd">Nomination 600; French at NCLC 7 or higher in all skills 50 with English at CLB 5 or higher, otherwise 25; education in Canada 15 or 30; a sibling in Canada 15. No more than 600 together.</p>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <h2 id="faq-h" data-t="faqH">Questions and answers</h2>
+    <div id="faq"></div>
+  </section>
+
+  <section aria-labelledby="off-h">
+    <h2 id="off-h" data-t="official">Official sources</h2>
+    <ul class="links">
+      <li><a data-t="oTool" href="https://ircc.canada.ca/english/immigrate/skilled/crs-tool.asp">IRCC CRS tool</a></li>
+      <li><a data-t="oCrit" href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html">CRS criteria</a></li>
+      <li><a data-t="hwLink" href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/high-wage.html">IRCC list of high-wage occupations</a></li>
+      <li><a data-t="oRounds" href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations.html">Rounds of invitations</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><span data-t="foot">Open source, MIT license. Made by</span> <a href="https://canaone.ca/en/">Canada One</a>.</p>
+  <p><a data-t="source" href="https://github.com/canaone-ca/express-entry-crs-calculator">Source code</a> <a data-t="report" href="https://github.com/canaone-ca/express-entry-crs-calculator/issues">Report a mistake</a></p>
+</div></footer>
+
+<a class="mini" id="mini" href="#result"><span data-t="result">Your CRS score</span> <b id="mini-total">0</b> <span class="mini-go" data-t="toResult">Breakdown</span></a>
+
+<script src="crs-engine.js"></script>
+<script src="form-model.js"></script>
+<script src="draws.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
