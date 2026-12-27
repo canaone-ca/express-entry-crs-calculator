@@ -1,12 +1,28 @@
+![Express Entry CRS calculator](assets/banner.png)
+
 # Express Entry CRS score calculator
 
-A web page and a small JavaScript library that calculate the **Comprehensive Ranking System (CRS)** score used by Canada's Express Entry. They follow the IRCC rules in force since **November 3, 2026**.
+Estimate your Comprehensive Ranking System (CRS) score and see how a change in language results or work experience affects your total.
 
 **[Open the calculator](https://canaone.ca/demo/crs/)** · [Русская версия](README_RU.md)
 
-![Calculator: the form on the left, the score with its breakdown on the right](docs/en-1440.png)
+[![License MIT](https://img.shields.io/badge/License-MIT-156457)](LICENSE) [![Tests Node.js 18+](https://img.shields.io/badge/Tests-Node.js%2018%2B-156457)](package.json) [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-0E3B3B)](https://github.com/canaone-ca/express-entry-crs-calculator/releases/tag/v1.0.0)
 
-> **Unofficial. IRCC decides.** Your official score is the one the Express Entry system gives your profile. This is not immigration advice, and the calculator does not check whether you are eligible for a program.
+> This is an estimate. IRCC determines your score. The calculator does not assess program eligibility or provide immigration advice.
+
+![Express Entry calculator showing the score breakdown](assets/demo.png)
+
+[Full-size screenshot](docs/en-1440.png)
+
+## Quick start
+
+1. Enter a sample profile and check the points for each factor.
+2. Under **What would raise my score**, apply one change and compare the new total.
+3. To run it offline, download the repository and open `index.html` in your browser.
+
+## Features
+
+The web app and its JavaScript library use the IRCC criteria dated November 3, 2026.
 
 - **Score as you answer**, with points for every factor, with or without a spouse.
 - **Language tests:** CELPIP-G, IELTS General Training, PTE Core, TEF Canada and TCF Canada by result band, or CLB/NCLC levels directly.
