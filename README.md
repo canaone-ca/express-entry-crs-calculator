@@ -6,7 +6,7 @@ Estimate your Comprehensive Ranking System (CRS) score and see how a change in l
 
 **[Open the calculator](https://canaone.ca/demo/crs/)** · [Русская версия](README_RU.md)
 
-[![License MIT](https://img.shields.io/badge/License-MIT-156457)](LICENSE) [![Tests Node.js 18+](https://img.shields.io/badge/Tests-Node.js%2018%2B-156457)](package.json) [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-0E3B3B)](https://github.com/canaone-ca/express-entry-crs-calculator/releases/tag/v1.0.0)
+[![License MIT](https://img.shields.io/badge/License-MIT-156457)](LICENSE) [![Tests Node.js 18+](https://img.shields.io/badge/Tests-Node.js%2018%2B-156457)](package.json) [![Release v1.1.0](https://img.shields.io/badge/Release-v1.1.0-0E3B3B)](https://github.com/canaone-ca/express-entry-crs-calculator/releases/tag/v1.1.0)
 
 > This is an estimate. IRCC determines your score. The calculator does not assess program eligibility or provide immigration advice.
 
@@ -29,13 +29,14 @@ The web app and its JavaScript library use the IRCC criteria dated November 3, 2
 - **What would raise my score:** one more CLB level, French, work experience, a nomination and other changes. Each one is recalculated by the engine.
 - **Comparison with 2026 draws:** the latest cut-off for each type of round. This is a snapshot of December 25, 2026.
 - **Link with your answers**, to continue later or to show someone.
+- **Calculation history.** Click **Save result**, change an answer and save again. Select the original result first and the new one second to see the change in sections A–D and the total.
 - English and Russian, phone and desktop, light and dark.
 
 <img src="docs/en-390.png" width="300" alt="Calculator on a phone">
 
 ## Privacy
 
-Everything is calculated in your browser. The page makes no network requests, has no trackers and stores nothing: no cookies, no local storage. Its content security policy does not allow connections.
+Everything is calculated in your browser. The page makes no network requests and uses no cookies or trackers. Only when you click **Save result** does it store the date and time, total, A–D scores, age, education and Canadian work experience in `localStorage`. Anyone using this browser profile can see the last 20 saved results. Deleting a result or clearing history requires confirmation. If storage is blocked, the calculator still works but cannot save results.
 
 "Copy link with my answers" puts the answers after the `#` in the address. Browsers do not send that part to the server, but anyone who gets the link can read it.
 

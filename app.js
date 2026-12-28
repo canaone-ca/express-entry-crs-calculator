@@ -134,6 +134,72 @@
     }));
   }
 
+  // ---------- calculation history ----------
+  var H = window.CRSHistory, saved = [], picked = [], historyError = false;
+  function updateHistory(action, item) {
+    try {
+      saved = action(window.localStorage, item);
+      historyError = false;
+      picked = [];
+    } catch (e) { historyError = true; }
+    drawHistory();
+  }
+  function drawDifference() {
+    var table = $('history-diff');
+    var status = fmt(X.historyCount, {n: saved.length});
+    if (picked.length === 1) status += ' · ' + X.historyPick;
+    if (picked.length === 2) status += ' · ' + X.historyCurrent + ' #' + (picked[0]+1) + ' → #' + (picked[1]+1);
+    $('history-status').textContent = historyError ? X.historyError : status;
+    table.hidden = picked.length !== 2;
+    if (table.hidden) { put(table, []); return; }
+    var first = saved[picked[0]], second = saved[picked[1]], delta = H.difference(first, second);
+    var headings = [X.historySection, '#' + (picked[0]+1), '#' + (picked[1]+1), X.historyChange];
+    put(table, [
+      el('thead', {}, [el('tr', {}, headings.map(function (t) { return el('th', {scope: 'col', text: t}); }))]),
+      el('tbody', {}, H.scores.map(function (k) {
+        return el('tr', {}, [
+          el('th', {scope: 'row', text: k === 'total' ? X.historyTotal : k + '. ' + X.b[k]}),
+          el('td', {text: first[k]}), el('td', {text: second[k]}), el('td', {text: signed(delta[k])})
+        ]);
+      }))
+    ]);
+  }
+  function drawHistory() {
+    $('history-clear').hidden = !saved.length && !historyError;
+    put($('history-list'), saved.map(function (r, i) {
+      var check = el('input', {type: 'checkbox', checked: picked.includes(i), disabled: picked.length === 2 && !picked.includes(i)});
+      check.addEventListener('change', function () {
+        if (check.checked) picked.push(i);
+        else picked.splice(picked.indexOf(i), 1);
+        $('history-list').querySelectorAll('input').forEach(function (box) { box.disabled = picked.length === 2 && !box.checked; });
+        drawDifference();
+      });
+      var del = el('button', {type: 'button', text: X.historyRemove, 'aria-label': X.historyRemove + ' #' + (i+1)});
+      del.addEventListener('click', function () {
+        if (window.confirm(X.historyConfirm)) updateHistory(H.remove, r);
+      });
+      var stamp = new Date(r.date).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-CA');
+      var age = options('age').find(function (opt) { return opt[0] === r.age; })[1];
+      var summary = X.b.age + ' ' + age + ' · ' + X.eduOpt[r.edu] + ' · ' + X.historyWork + ' — ' + years(+r.caexp, 5);
+      return el('div', {'class': 'history-item'}, [
+        el('label', {}, [check, el('span', {}, [
+          el('strong', {text: '#' + (i+1) + ' · ' + r.total + ' ' + X.points}),
+          el('small', {text: stamp}), el('small', {text: summary}),
+          el('small', {text: 'A ' + r.A + ' · B ' + r.B + ' · C ' + r.C + ' · D ' + r.D})
+        ])]), del
+      ]);
+    }));
+    drawDifference();
+  }
+  $('history-go').addEventListener('click', function () { $('history-h').focus(); $('history').scrollIntoView(); });
+  $('history-save').addEventListener('click', function () { updateHistory(H.save, state); });
+  $('history-clear').addEventListener('click', function () {
+    if (window.confirm(X.historyConfirmAll)) updateHistory(H.clear);
+  });
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key === 'crs.history.v1') updateHistory(H.load);
+  });
+
   // ---------- what-if ----------
   function label(w) {
     var a = w.args, l = a.lang, ratio = {20: '1.3', 40: '1.5', 70: '2'}, jobRatio = {50: '1.3', 70: '1.5', 100: '2'};
@@ -227,11 +293,12 @@
     $('hw-f').hidden = state.caexp === '0';
     $('s5').hidden = state.sp !== '1';
     var r = M.score(state);
+    $('history-save').textContent = fmt(X.historySave, {n: r.total});
     drawResult(r); drawWhatIf(r.total); drawUndo(); drawCompare(r.total); hideShare();
     // Answers are written to the address bar only if the page was opened from a shared link or a link was made here.
     if (location.hash.indexOf('=') > 0) replaceUrl(M.encode(state));
   }
-  function drawAll() { X = TEXT[lang]; drawTexts(); drawForm(); changed(); }
+  function drawAll() { X = TEXT[lang]; drawTexts(); drawForm(); changed(); drawHistory(); }
 
   $('form').addEventListener('submit', function (e) { e.preventDefault(); });
   $('reset').addEventListener('click', function () { state = M.defaults(); showAll = false; drawForm(); changed(); });
@@ -254,4 +321,5 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { $('mini').classList.toggle('off', e[0].isIntersecting); }).observe($('result'));
 
   drawAll();
+  updateHistory(H.load);
 })();

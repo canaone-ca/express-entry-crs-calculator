@@ -1,6 +1,6 @@
 {
   "name": "express-entry-crs-calculator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Express Entry CRS score calculator (IRCC rules of November 3, 2026): static page and dependency-free engine",
   "license": "MIT",
   "author": "Canada One",

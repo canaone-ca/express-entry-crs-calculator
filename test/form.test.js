@@ -49,7 +49,11 @@ test('index.html carries the same English texts as i18n.js', () => {
 });
 test('the page loads only its own files and never calls the network', () => {
   for (const m of read('index.html').matchAll(/<(?:script|img|link rel="(?:icon|stylesheet)")[^>]*?(?:src|href)="([^"]+)"/g)) assert.match(m[1], /^[\w-]+\.(js|css|svg)$/);
-  for (const f of ['app.js', 'form-model.js', 'crs-engine.js', 'draws.js', 'i18n.js']) assert.doesNotMatch(read(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|document\.cookie/);
+  for (const f of ['app.js', 'history.js', 'form-model.js', 'crs-engine.js', 'draws.js', 'i18n.js']) {
+    // The only permitted storage access passes the browser store to history actions.
+    const source = f === 'app.js' ? read(f).replace('action(window.localStorage, item)', '') : read(f);
+    assert.doesNotMatch(source, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|document\.cookie/);
+  }
   assert.doesNotMatch(read('style.css'), /url\(|@import/);
 });
 test('pool ranges add up to the published total', () => {
